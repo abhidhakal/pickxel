@@ -2,115 +2,86 @@
 <html lang="en">
 
 <head>
-  <meta charset="utf-8" />
+  <meta charset="utf-8">
   <title>Pickxel</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 
 <body>
-  <div class="app-container">
+  <section id="start" hidden>
+    <img src="icons/icon.svg" alt="" width="360" height="360">
+    <div>
+      <h1>Pick any pixel on this page</h1>
+      <button class="pick primary"><span>Pick a color</span></button>
+    </div>
+  </section>
 
-    <header class="app-header">
-      <div class="brand">
-        <h1>Pickxel</h1>
-      </div>
-      <button id="darkModeToggle" class="icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode">
-        <!-- Sun Icon (for Dark Mode) -->
-        <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="5"></circle>
-          <line x1="12" y1="1" x2="12" y2="3"></line>
-          <line x1="12" y1="21" x2="12" y2="23"></line>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-          <line x1="1" y1="12" x2="3" y2="12"></line>
-          <line x1="21" y1="12" x2="23" y2="12"></line>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-        </svg>
-        <!-- Moon Icon (for Light Mode) -->
-        <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-        </svg>
+  <section id="color" aria-label="Picked color" hidden>
+    <div class="fill">
+      <div id="formats" role="group" aria-label="Format"></div>
+      <button id="value" title="Copy">
+        <span id="code"></span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>
       </button>
-    </header>
-
-    <main>
-      <!-- Picked color -->
-      <section id="hero" class="hero empty" aria-label="Picked color">
-        <div id="pickedWrapper" class="hero-values hidden">
-          <button class="copy-btn hero-hex" data-target="hex" title="Copy HEX">
-            <span id="hex"></span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-              </svg>
-          </button>
-          <button class="copy-btn hero-code" data-target="rgb" title="Copy RGB"><span id="rgb"></span></button>
-          <button class="copy-btn hero-code" data-target="hsl" title="Copy HSL"><span id="hsl"></span></button>
-        </div>
-        <p id="heroHint" class="hero-hint">Pick a color from the page and it fills this space.</p>
-        <div class="hero-actions">
-          <button id="pickBtn" class="hero-btn"><span>Pick a color</span></button>
-          <button id="saveHex" class="hero-btn hidden">Save</button>
-        </div>
-      </section>
-
-      <div class="tabs" role="tablist" aria-label="Tools">
-        <button role="tab" id="tab-color" aria-controls="panel-color" aria-selected="true">Color</button>
-        <button role="tab" id="tab-gradient" aria-controls="panel-gradient" aria-selected="false" tabindex="-1">Gradient</button>
-        <button role="tab" id="tab-saved" aria-controls="panel-saved" aria-selected="false" tabindex="-1">Saved</button>
+      <div class="row">
+        <button id="copyTailwind" class="copy">Copy Tailwind</button>
+        <button id="copyShades" class="copy" title="Copy all 11 shades as a Tailwind theme">Copy all shades</button>
       </div>
+      <div class="row contrast">
+        <p class="on-white"><b aria-hidden="true">Aa</b><span id="whiteText"></span></p>
+        <p class="on-black"><b aria-hidden="true">Aa</b><span id="blackText"></span></p>
+      </div>
+    </div>
+    <div id="shades" class="strip" role="group" aria-label="Shades"></div>
+    <div class="actions">
+      <button id="pickBtn" class="pick primary"><span>Pick a color</span></button>
+      <button id="save" class="square" title="Save color" aria-label="Save color">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z"/></svg>
+      </button>
+    </div>
+    <div id="historyContainer" class="strip" role="group" aria-label="Recent colors"></div>
+  </section>
 
-      <section id="panel-color" class="panel" role="tabpanel" aria-labelledby="tab-color">
-        <div class="palette-section">
-          <h2 class="section-title">Recent</h2>
-          <div class="palette-row" id="historyContainer"></div>
-        </div>
-        <div class="palette-section">
-          <h2 class="section-title">Similar colors</h2>
-          <div class="palette-row" id="paletteContainer"></div>
-        </div>
-        <p class="empty-note">Recent and similar colors show up here after your first pick.</p>
-      </section>
+  <section id="gradient" aria-label="Gradient" hidden>
+    <div id="gradientPreview" class="fill">
+      <input type="color" id="g1" value="#ff5a3c" aria-label="First color">
+      <input type="color" id="g2" value="#7a3ff2" aria-label="Second color">
+    </div>
+    <div class="panel">
+      <div class="row">
+        <div id="angles" role="group" aria-label="Direction"></div>
+        <button id="randomGradient" class="square" title="Random colors" aria-label="Random colors">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4L17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>
+        </button>
+      </div>
+      <code id="gradientCss"></code>
+      <button id="copyGradient" class="primary">Copy CSS</button>
+    </div>
+  </section>
 
-      <section id="panel-gradient" class="panel" role="tabpanel" aria-labelledby="tab-gradient" hidden>
-        <div class="gradient-controls">
-          <div class="color-input-wrapper"><input type="color" id="g1" value="#ff7f50" aria-label="First color"></div>
-          <div class="color-input-wrapper"><input type="color" id="g2" value="#4b6cb7" aria-label="Second color"></div>
-          <select id="direction" class="styled-select" aria-label="Direction">
-            <option value="to right">Right →</option>
-            <option value="to bottom">Down ↓</option>
-            <option value="to right bottom">Diagonal ↘</option>
-            <option value="to right top">Diagonal ↗</option>
-          </select>
-          <button id="randomGradient" class="icon-btn" title="Random colors" aria-label="Random colors">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="23 4 23 10 17 10"></polyline>
-              <polyline points="1 20 1 14 7 14"></polyline>
-              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-            </svg>
-          </button>
-        </div>
-        <div id="gradientPreview" class="gradient-preview">
-          <button id="copyGradient" class="overlay-btn">Copy CSS</button>
-        </div>
-      </section>
+  <section id="saved" aria-label="Saved colors" hidden>
+    <p id="savedEmpty">Colors you save show up here.</p>
+    <ul id="savedList"></ul>
+  </section>
 
-      <section id="panel-saved" class="panel" role="tabpanel" aria-labelledby="tab-saved" hidden>
-        <ul id="savedList" class="saved-list"></ul>
-        <footer>Made with ❤️ by <a href="https://abhinavdhakal.me/" target="_blank">Abhinav Dhakal</a></footer>
-      </section>
-    </main>
+  <nav>
+    <button data-view="color">Color</button>
+    <button data-view="gradient">Gradient</button>
+    <button data-view="saved">Saved</button>
+  </nav>
 
-  </div>
+  <div id="toast" role="status" hidden></div>
 
-  <div id="toastContainer" class="toast-container"></div>
+  <template id="savedTile">
+    <li>
+      <button class="open"></button>
+      <button class="copy-hex"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button>
+      <button class="delete"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </li>
+  </template>
 
   <script src="content-fallback.js"></script>
+  <script src="tailwind.js"></script>
   <script src="popup.js"></script>
 </body>
 

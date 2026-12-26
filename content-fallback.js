@@ -5,7 +5,7 @@
     const { history } = await chrome.storage.sync.get({ history: [] });
     await chrome.storage.sync.set({
       lastPicked: hex,
-      history: [hex, ...history.filter(h => h !== hex)].slice(0, 20)
+      history: [hex, ...history.filter(h => h.toUpperCase() !== hex)].slice(0, 20)
     });
   }
 
@@ -13,7 +13,7 @@
   async function pickNative() {
     let hex;
     try {
-      hex = (await new EyeDropper().open()).sRGBHex;
+      hex = (await new EyeDropper().open()).sRGBHex.toUpperCase();
     } catch (err) {
       return err.name === 'AbortError' ? { canceled: true } : { error: err.message };
     }
@@ -58,7 +58,7 @@
       const x = Math.min(shot.width - 1, Math.max(0, Math.floor((e.clientX - box.left) * shot.width / box.width)));
       const y = Math.min(shot.height - 1, Math.max(0, Math.floor((e.clientY - box.top) * shot.height / box.height)));
       const [r, g, b] = ctx.getImageData(x, y, 1, 1).data;
-      return { x, y, hex: '#' + [r, g, b].map(n => n.toString(16).padStart(2, '0')).join('') };
+      return { x, y, hex: '#' + [r, g, b].map(n => n.toString(16).padStart(2, '0')).join('').toUpperCase() };
     };
 
     const onMove = e => {
