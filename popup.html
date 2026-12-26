@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Pickxel</title>
+  <link rel="stylesheet" href="popup.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+  <div class="app-container">
+
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo-icon">
+        </div>
+        <h1>Pickxel</h1>
+      </div>
+      <button id="darkModeToggle" class="icon-btn" title="Toggle Dark Mode">
+        <!-- Sun Icon (for Dark Mode) -->
+        <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <!-- Moon Icon (for Light Mode) -->
+        <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <main>
+      <!-- Picker Section -->
+      <section class="card picker-section">
+        <button id="pickBtn" class="primary-btn full-width">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+          </svg>
+          <span>Pick a Color</span>
+        </button>
+
+        <div id="pickedWrapper" class="picked-wrapper hidden">
+          <div id="pickedPreview" class="color-preview"></div>
+
+          <div class="color-details">
+            <div class="color-row">
+              <span class="label">HEX</span>
+              <code id="hex" class="value">#000000</code>
+              <button class="icon-btn-sm copy-btn" data-target="hex" title="Copy HEX">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+              </button>
+            </div>
+            <div class="color-row">
+              <span class="label">RGB</span>
+              <code id="rgb" class="value">rgb(0, 0, 0)</code>
+              <button class="icon-btn-sm copy-btn" data-target="rgb" title="Copy RGB">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+              </button>
+            </div>
+            <div class="color-row">
+              <span class="label">HSL</span>
+              <code id="hsl" class="value">hsl(0, 0%, 0%)</code>
+              <button class="icon-btn-sm copy-btn" data-target="hsl" title="Copy HSL">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="saveHex" class="secondary-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+              </svg>
+              Save Color
+            </button>
+          </div>
+        </div>
+
+        <div class="palette-section">
+          <small class="section-title">Similar Colors</small>
+          <div class="palette-row" id="paletteContainer"></div>
+        </div>
+      </section>
+
+      <!-- Gradient Section -->
+      <section class="card gradient-section">
+        <div class="card-header">
+          <h2>Gradient Generator</h2>
+          <button id="randomGradient" class="icon-btn-sm" title="Randomize">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="gradient-controls">
+          <div class="color-inputs">
+            <div class="color-input-wrapper">
+              <input type="color" id="g1" value="#ff7f50">
+            </div>
+            <div class="color-input-wrapper">
+              <input type="color" id="g2" value="#4b6cb7">
+            </div>
+          </div>
+
+          <div class="direction-wrapper">
+            <select id="direction" class="styled-select">
+              <option value="to right">Right ➡</option>
+              <option value="to bottom">Down ⬇</option>
+              <option value="to right bottom">Diagonal ↘</option>
+              <option value="to right top">Diagonal ↗</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="gradientPreview" class="gradient-preview">
+          <button id="copyGradient" class="overlay-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            Copy CSS
+          </button>
+        </div>
+      </section>
+
+      <!-- Saved Colors -->
+      <section class="card saved-section">
+        <h2>Saved Colors</h2>
+        <ul id="savedList" class="saved-list"></ul>
+      </section>
+
+    </main>
+
+    <footer>
+      <p>Made with ❤️ by <a href="https://abhinavdhakal.me/" target="_blank">Abhinav Dhakal</a></p>
+    </footer>
+
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="content-fallback.js"></script>
+  <script src="popup.js"></script>
+</body>
+
+</html>
