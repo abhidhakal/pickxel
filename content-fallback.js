@@ -9,7 +9,7 @@
     });
   }
 
-  // Chromium: native eyedropper.
+  // Chromium's own eyedropper, for browser pages where nothing can be drawn.
   async function pickNative() {
     let hex;
     try {
@@ -21,7 +21,7 @@
     return { hex };
   }
 
-  // No EyeDropper (Firefox, plain-http pages): show a frozen screenshot of the tab and read its pixels.
+  // Shows a frozen screenshot of the tab over the page and reads its pixels.
   async function pickFromScreenshot(dataUrl) {
     window.__colorTools.cancel?.();
 
@@ -115,6 +115,7 @@
       host.style.setProperty('pointer-events', 'none', 'important');
       document.documentElement.append(host);
       setTimeout(() => host.remove(), 2500);
+      chrome.runtime.sendMessage('picked').catch(() => {});
     });
 
     blocked.forEach(t => window.addEventListener(t, swallow, { capture: true, passive: false }));

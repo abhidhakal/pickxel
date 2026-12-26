@@ -133,9 +133,9 @@ function renderColor() {
 }
 
 function renderHistory() {
-  $('historyContainer').hidden = !history.length;
-  fillGroup($('historyContainer'), history.slice(0, 8).map(h =>
-    button({ background: h, title: h, ariaLabel: `Recent ${h}` }, () => selectColor(h))));
+  $('recent').hidden = !history.length;
+  fillGroup($('historyContainer'), history.slice(0, 14).map(h =>
+    button({ background: h, title: h, ariaLabel: `Open ${h}` }, () => { selectColor(h); show('color'); })));
 }
 
 function renderSaved() {
@@ -181,24 +181,17 @@ async function pick() {
   if (!tab?.id) throw new Error('no active tab');
   const target = { tabId: tab.id };
 
-  let hasNative;
   try {
     await chrome.scripting.executeScript({ target, files: ['content-fallback.js'] });
-    [{ result: hasNative }] = await chrome.scripting.executeScript({ target, func: () => 'EyeDropper' in window });
   } catch {
     // Browser pages and the add-on stores block scripts, but the popup's own eyedropper still works there.
     if ('EyeDropper' in window) return window.__colorTools.pickNative();
     throw new Error("the browser doesn't allow picking on this page");
   }
 
-  if (hasNative) {
-    const [{ result }] = await chrome.scripting.executeScript({ target, func: () => window.__colorTools.pickNative() });
-    return result;
-  }
-
   const shot = await chrome.tabs.captureVisibleTab({ format: 'png' });
   await chrome.scripting.executeScript({ target, func: url => window.__colorTools.pickFromScreenshot(url), args: [shot] });
-  window.close(); // the page takes over from here and saves the color itself
+  window.close(); // out of the way; the page saves the color and background.js reopens the popup
   return { canceled: true };
 }
 

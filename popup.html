@@ -9,7 +9,7 @@
 
 <body>
   <section id="start" hidden>
-    <img src="icons/icon.svg" alt="" width="360" height="360">
+    <img src="icons/icon.svg" alt="" width="320" height="320">
     <div>
       <h1>Pick any pixel on this page</h1>
       <button class="pick primary"><span>Pick a color</span></button>
@@ -39,7 +39,6 @@
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z"/></svg>
       </button>
     </div>
-    <div id="historyContainer" class="strip" role="group" aria-label="Recent colors"></div>
   </section>
 
   <section id="gradient" aria-label="Gradient" hidden>
@@ -60,6 +59,11 @@
   </section>
 
   <section id="saved" aria-label="Saved colors" hidden>
+    <div id="recent">
+      <h2>Recent</h2>
+      <div id="historyContainer"></div>
+    </div>
+    <h2 id="savedTitle">Saved</h2>
     <p id="savedEmpty">Colors you save show up here.</p>
     <ul id="savedList"></ul>
   </section>

@@ -24,7 +24,7 @@ There is no build step.
 ## Package for the stores
 
 ```sh
-zip -r pickxel.zip manifest.json popup.* content-fallback.js tailwind.js fonts icons/*.png icons/icon.svg
+zip -r pickxel.zip manifest.json background.js popup.* content-fallback.js tailwind.js fonts icons/*.png icons/icon.svg
 ```
 
 Store images are in `store/`.

@@ -22,7 +22,7 @@
 }
 
 html {
-  height: 560px;
+  height: 400px;
   overflow: hidden;
 }
 
@@ -30,9 +30,9 @@ body {
   position: relative;
   display: flex;
   flex-direction: column;
-  width: 360px;
+  width: 320px;
   height: 100%;
-  max-height: 100vh; /* the browser gives less than 560px on small screens */
+  max-height: 100vh; /* the browser gives less than 400px on small screens */
   margin: 0;
   background: var(--ink);
   color: #fff;
@@ -84,10 +84,10 @@ section {
 
 .primary {
   flex: 1;
-  height: 52px;
+  height: 44px;
   background: #fff;
   color: var(--ink);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -110,23 +110,23 @@ section {
 /* First open */
 #start img {
   display: block;
-  flex: 0 1 360px;
+  flex: 1 1 0;
   min-height: 0;
   object-fit: cover;
 }
 
 #start div {
-  flex: 1 0 auto;
+  flex: none;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 20px;
-  padding: 24px 20px 20px;
+  gap: 14px;
+  padding: 16px;
 }
 
 #start h1 {
   margin: 0;
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 800;
   font-stretch: 125%;
   line-height: 1.15;
@@ -140,8 +140,8 @@ section {
 #color .fill {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px 20px 18px;
+  gap: 8px;
+  padding: 6px 16px 12px;
   background: var(--hex);
   color: var(--fg);
   transition: background-color .25s;
@@ -149,28 +149,28 @@ section {
 
 #formats {
   display: flex;
-  gap: 18px;
+  gap: 16px;
 }
 
 #formats button {
-  height: 44px;
+  height: 36px;
 }
 
 #formats button[aria-pressed="true"] {
   text-decoration: underline 3px;
-  text-underline-offset: 7px;
+  text-underline-offset: 6px;
 }
 
 #value {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 72px;
+  height: 52px;
   text-align: left;
 }
 
 #code {
-  font-size: 23px;
+  font-size: 19px;
   font-weight: 850;
   font-stretch: 125%;
   line-height: 1;
@@ -178,16 +178,16 @@ section {
 }
 
 #code[data-format="HEX"] {
-  font-size: 50px;
+  font-size: 43px;
 }
 
 #code[data-format="Tailwind"] {
-  font-size: 30px;
+  font-size: 26px;
 }
 
 .copy {
   flex: 1;
-  height: 44px;
+  height: 40px;
   background: var(--fg);
   color: var(--hex);
   font-weight: 700;
@@ -201,12 +201,12 @@ section {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   margin: 0;
 }
 
 .contrast b {
-  font-size: 34px;
+  font-size: 28px;
   font-weight: 800;
   line-height: 1.3;
 }
@@ -234,7 +234,7 @@ section {
 }
 
 #shades {
-  height: 76px;
+  height: 52px;
 }
 
 #shades [aria-pressed="true"] {
@@ -244,7 +244,7 @@ section {
 .actions {
   display: flex;
   gap: 8px;
-  padding: 16px 20px;
+  padding: 12px 16px;
 }
 
 #pickBtn {
@@ -254,11 +254,7 @@ section {
 }
 
 #save {
-  width: 52px;
-}
-
-#historyContainer {
-  height: 44px;
+  width: 44px;
 }
 
 /* Gradient */
@@ -268,10 +264,10 @@ section {
 
 #gradient input {
   position: absolute;
-  width: 72px;
-  height: 72px;
+  width: 56px;
+  height: 56px;
   padding: 0;
-  border: 8px solid #fff;
+  border: 6px solid #fff;
   outline: 2px solid var(--ink);
   background: none;
   appearance: none;
@@ -296,20 +292,20 @@ section {
 }
 
 #g1 {
-  top: 24px;
-  left: 24px;
+  top: 16px;
+  left: 16px;
 }
 
 #g2 {
-  right: 24px;
-  bottom: 24px;
+  right: 16px;
+  bottom: 16px;
 }
 
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px 20px;
+  gap: 10px;
+  padding: 12px 16px;
 }
 
 .panel .primary {
@@ -324,7 +320,7 @@ section {
 
 #angles button {
   flex: 1;
-  height: 44px;
+  height: 40px;
   background: var(--ink-raised);
 }
 
@@ -334,7 +330,7 @@ section {
 }
 
 #randomGradient {
-  width: 44px;
+  width: 40px;
 }
 
 #gradientCss {
@@ -342,19 +338,33 @@ section {
 }
 
 /* Saved */
+#saved h2 {
+  margin: 14px 16px 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+#historyContainer {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  padding: 0 16px;
+}
+
+#historyContainer button {
+  height: 36px;
+}
+
 #savedEmpty {
-  margin: 24px 20px;
-  font-size: 24px;
-  font-weight: 800;
-  font-stretch: 125%;
-  line-height: 1.15;
+  margin: 0 16px;
+  color: var(--muted);
 }
 
 #savedList {
   flex: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-auto-rows: minmax(100px, 127px);
+  grid-auto-rows: 84px;
   margin: 0;
   padding: 0;
   overflow-y: auto;
@@ -363,13 +373,13 @@ section {
 
 #savedList li {
   display: grid;
-  grid-template: 1fr 44px / 44px 44px 1fr;
+  grid-template: 1fr 40px / 40px 40px 1fr;
 }
 
 .open {
   grid-column: 1 / -1;
   padding: 0 14px;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 800;
   text-align: left;
 }
@@ -384,7 +394,7 @@ section {
 nav {
   display: flex;
   flex: none;
-  height: 52px;
+  height: 44px;
   border-top: 1px solid var(--ink-raised);
 }
 
@@ -400,26 +410,15 @@ nav [aria-current] {
 
 #toast {
   position: absolute;
-  bottom: 58px;
-  left: 20px;
-  max-width: 320px;
+  bottom: 52px;
+  left: 16px;
+  max-width: 288px;
   padding: 10px 14px;
   background: #fff;
   color: var(--ink);
   font-weight: 700;
   box-shadow: 0 0 0 2px var(--ink);
   pointer-events: none;
-}
-
-@media (max-height: 540px) {
-  #color .fill {
-    gap: 6px;
-    padding-block: 6px 10px;
-  }
-
-  #value {
-    height: 56px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
