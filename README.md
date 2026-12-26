@@ -16,15 +16,15 @@ Color picker and eyedropper extension for Chrome and Firefox. Pick any color fro
 
 ## Run it locally
 
-There is no build step.
+Chrome needs no build step.
 
 - **Chrome, Edge, Brave:** open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and select this folder.
-- **Firefox 140+:** open `about:debugging#/runtime/this-firefox`, choose "Load Temporary Add-on" and select `manifest.json`.
+- **Firefox 140+:** run `./build.sh`, open `about:debugging#/runtime/this-firefox`, choose "Load Temporary Add-on" and select `pickxel-firefox.zip`.
 
 ## Package for the stores
 
 ```sh
-zip -r pickxel.zip manifest.json background.js popup.* content-fallback.js tailwind.js fonts icons/*.png icons/icon.svg
+./build.sh
 ```
 
 Store images are in `store/`.
