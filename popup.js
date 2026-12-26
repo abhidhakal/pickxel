@@ -2,7 +2,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- Elements ---
   const pickBtn = document.getElementById('pickBtn');
   const pickedWrapper = document.getElementById('pickedWrapper');
-  const pickedPreview = document.getElementById('pickedPreview');
+  const hero = document.getElementById('hero');
+  const heroHint = document.getElementById('heroHint');
+  const historyContainer = document.getElementById('historyContainer');
   const hexEl = document.getElementById('hex');
   const rgbEl = document.getElementById('rgb');
   const hslEl = document.getElementById('hsl');
@@ -106,13 +108,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const copyBtn = document.createElement('button');
       copyBtn.className = 'icon-btn-sm';
       copyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
-      copyBtn.title = 'Copy';
+      copyBtn.title = `Copy ${hex}`;
       copyBtn.addEventListener('click', () => copyToClipboard(hex));
 
       const delBtn = document.createElement('button');
       delBtn.className = 'icon-btn-sm';
       delBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
-      delBtn.title = 'Delete';
+      delBtn.title = `Delete ${hex}`;
       delBtn.addEventListener('click', async () => {
         const data = await chrome.storage.sync.get({ saved: [] });
         const filtered = data.saved.filter(h => h !== hex);
@@ -128,96 +130,110 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- Dynamic Palette ---
   function generatePalette(hex) {
-    const rgb = hexToRgb(hex);
-    const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
-    const palette = [];
-    // Monochromatic / analogous variations
-    for (let i = -2; i <= 2; i++) {
-      if (i === 0) continue;
-      const l = Math.min(100, Math.max(0, hsl.l + i * 12));
-      const s = Math.min(100, Math.max(0, hsl.s));
-      palette.push(`hsl(${hsl.h}, ${s}%, ${l}%)`);
-    }
-    // Complimentary
-    palette.push(`hsl(${(hsl.h + 180) % 360}, ${hsl.s}%, ${hsl.l}%)`);
+    const { r, g, b } = hexToRgb(hex);
+    const { h, s, l } = rgbToHsl(r, g, b);
+    // Five lightness steps around the pick, kept inside 8-92% so none turn plain black or white.
+    const start = Math.min(44, Math.max(8, l - 24));
+    const steps = [0, 12, 24, 36, 48].map(d => start + d);
+    const nearest = steps.reduce((best, x) => Math.abs(x - l) < Math.abs(best - l) ? x : best);
+    const palette = steps.filter(x => x !== nearest).map(x => `hsl(${h}, ${s}%, ${x}%)`);
+    // Complementary. Grays don't have one.
+    if (s) palette.push(`hsl(${(h + 180) % 360}, ${s}%, ${Math.min(92, Math.max(8, l))}%)`);
     return palette;
   }
 
-  function renderPalette(palette) {
-    paletteContainer.innerHTML = '';
-    palette.forEach(c => {
-      const sw = document.createElement('div');
+  function renderSwatches(container, colors, onClick) {
+    container.replaceChildren(...colors.map(c => {
+      const sw = document.createElement('button');
       sw.className = 'palette-swatch';
       sw.style.background = c;
       sw.title = c;
-      sw.addEventListener('click', () => {
-        // Convert to hex
-        const temp = document.createElement('div');
-        temp.style.color = c;
-        document.body.appendChild(temp);
-        const computed = getComputedStyle(temp).color;
-        document.body.removeChild(temp);
+      sw.setAttribute('aria-label', `Show ${c}`);
+      sw.addEventListener('click', () => onClick(c));
+      return sw;
+    }));
+  }
 
-        let hex = '#000000';
-        const match = computed.match(/\d+/g);
-        if (match) {
-          hex = `#${((1 << 24) + (+match[0] << 16) + (+match[1] << 8) + (+match[2])).toString(16).slice(1)}`;
-        }
-
-        // Update main view instead of just copying
-        showPicked(hex);
-        chrome.storage.sync.set({ lastPicked: hex });
-      });
-      paletteContainer.appendChild(sw);
-    });
+  function cssToHex(css) {
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.fillStyle = css;
+    return ctx.fillStyle; // canvas always reads opaque colors back as #rrggbb
   }
 
   // --- Pick Color ---
-  pickBtn.addEventListener('click', async () => {
+  const pickLabel = pickBtn.querySelector('span');
+
+  async function pick() {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab?.id) throw new Error('No active tab');
+    const target = { tabId: tab.id };
+
+    let hasNative;
     try {
-      const pxBtn = pickBtn; // store reference
-      // Visual feedback on button
-      const originalText = pxBtn.querySelector('span').textContent;
-      pxBtn.querySelector('span').textContent = 'Picking...';
+      await chrome.scripting.executeScript({ target, files: ['content-fallback.js'] });
+      [{ result: hasNative }] = await chrome.scripting.executeScript({ target, func: () => 'EyeDropper' in window });
+    } catch {
+      // Browser pages and the add-on stores block scripts, but the popup's own eyedropper still works there.
+      if ('EyeDropper' in window) return window.__colorTools.pickNative();
+      throw new Error("the browser doesn't allow picking on this page");
+    }
 
-      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      if (!tab?.id) throw new Error('No active tab');
+    if (hasNative) {
+      const [{ result }] = await chrome.scripting.executeScript({ target, func: () => window.__colorTools.pickNative() });
+      return result;
+    }
 
-      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content-fallback.js'] });
+    const shot = await chrome.tabs.captureVisibleTab({ format: 'png' });
+    await chrome.scripting.executeScript({ target, func: url => window.__colorTools.pickFromScreenshot(url), args: [shot] });
+    window.close(); // the page takes over from here and saves the color itself
+    return { canceled: true };
+  }
 
-      const res = await chrome.scripting.executeScript({
-        target: { tabId: tab.id },
-        func: async () => { if (window.__colorTools && window.__colorTools.pickColorInPage) return await window.__colorTools.pickColorInPage(); return { error: 'Picker unavailable' }; }
-      });
-
-      pxBtn.querySelector('span').textContent = originalText;
-
-      const value = res?.[0]?.result;
-      if (!value) throw new Error('No result');
+  pickBtn.addEventListener('click', async () => {
+    pickLabel.textContent = 'Picking...';
+    try {
+      const value = await pick();
+      if (!value) throw new Error('no result');
       if (value.error) throw new Error(value.error);
-
-      const hex = value.hex || '#000000';
-      showPicked(hex);
-
-      await chrome.storage.sync.set({ lastPicked: hex });
+      if (value.hex) showPicked(value.hex);
     } catch (err) {
       console.error(err);
       showToast('Pick failed: ' + err.message);
-      pickBtn.querySelector('span').textContent = 'Pick a Color';
+    } finally {
+      pickLabel.textContent = 'Pick a color';
     }
   });
 
+  // Black or white text, whichever has the higher WCAG contrast.
+  function readableOn({ r, g, b }) {
+    const [R, G, B] = [r, g, b].map(v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * R + 0.7152 * G + 0.0722 * B > 0.179 ? '#000' : '#fff';
+  }
+
   function showPicked(hex) {
-    pickedPreview.style.background = hex;
+    const rgb = hexToRgb(hex);
+    hero.style.background = hex;
+    hero.style.color = readableOn(rgb);
+    hero.classList.remove('empty');
+    heroHint.classList.add('hidden');
     pickedWrapper.classList.remove('hidden');
+    saveHexBtn.classList.remove('hidden');
 
     hexEl.textContent = hex;
-    const rgb = hexToRgb(hex);
     rgbEl.textContent = rgbObjToString(rgb);
-    const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
-    hslEl.textContent = hslObjToString(hsl);
+    hslEl.textContent = hslObjToString(rgbToHsl(rgb.r, rgb.g, rgb.b));
 
-    renderPalette(generatePalette(hex));
+    renderSwatches(paletteContainer, generatePalette(hex), c => selectColor(cssToHex(c)));
+  }
+
+  function selectColor(hex) {
+    showPicked(hex);
+    chrome.storage.sync.set({ lastPicked: hex });
+  }
+
+  function renderHistory(history) {
+    historyContainer.closest('.palette-section').classList.toggle('hidden', !history.length);
+    renderSwatches(historyContainer, history, selectColor);
   }
 
   // --- Copy Buttons for Picked Color ---
@@ -276,6 +292,29 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
 
+  // --- Tabs ---
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+
+  function selectTab(tab) {
+    tabs.forEach(t => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => selectTab(tab));
+    tab.addEventListener('keydown', e => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!step) return;
+      const next = tabs[(i + step + tabs.length) % tabs.length];
+      selectTab(next);
+      next.focus();
+    });
+  });
+
   // --- Dark Mode ---
   function setDarkMode(isDark) {
     if (isDark) {
@@ -300,7 +339,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- Load saved data ---
   loadSaved();
-  chrome.storage.sync.get('lastPicked', ({ lastPicked }) => {
+  chrome.storage.sync.get({ lastPicked: null, history: [] }).then(({ lastPicked, history }) => {
     if (lastPicked) showPicked(lastPicked);
+    renderHistory(history);
+  });
+  chrome.storage.onChanged.addListener(({ history }) => {
+    if (history) renderHistory(history.newValue || []);
   });
 });
